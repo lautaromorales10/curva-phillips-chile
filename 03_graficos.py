@@ -17,7 +17,13 @@ def _guardar_con_coma(self, *args, _orig=Figure.savefig, **kw):
         for eje in (ax.xaxis, ax.yaxis):
             if type(eje.get_major_formatter()) is ScalarFormatter:
                 eje.set_major_formatter(_Coma())
-    return _orig(self, *args, **kw)
+    salida = _orig(self, *args, **kw)
+    ruta = str(args[0]) if args else ""
+    if ruta.endswith(".png"):                  # sin canal alfa: LaTeX incluye la imagen mucho más rápido
+        from PIL import Image
+        im = Image.open(ruta).convert("RGBA"); fondo = Image.new("RGB", im.size, "white")
+        fondo.paste(im, mask=im.split()[3]); fondo.save(ruta, optimize=True)
+    return salida
 
 
 Figure.savefig = _guardar_con_coma
