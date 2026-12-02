@@ -7,6 +7,25 @@ import json
 import numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
+from matplotlib.ticker import ScalarFormatter
+
+
+class _Coma(ScalarFormatter):
+    """Etiquetas numéricas con coma decimal, como se escribe en español."""
+    def __call__(self, x, pos=None):
+        return super().__call__(x, pos).replace(".", ",")
+
+
+def _guardar_con_coma(self, *args, _orig=Figure.savefig, **kw):
+    for ax in self.axes:
+        for eje in (ax.xaxis, ax.yaxis):
+            if type(eje.get_major_formatter()) is ScalarFormatter:
+                eje.set_major_formatter(_Coma())
+    return _orig(self, *args, **kw)
+
+
+Figure.savefig = _guardar_con_coma
 from config import RES, FIG, TEX, B, SEMILLA, BASE, ANIOS, ANIO_FIN
 from econometria import ols, wild_t, durbin_watson
 

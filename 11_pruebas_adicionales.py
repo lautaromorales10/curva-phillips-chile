@@ -136,8 +136,8 @@ for nom, sx, s, reg in SERIES_A:
         c = cvs(len(x), r)
         pp, dg = pp_t(x, r), dfgls_t(x, r)
         t_adf, c_adf = adf(x, r)
-        filas.append(dict(serie=nom, sexo=sx, forma=forma, det=r, T=len(x), adf=t_adf, adf_c5=c_adf[5],
-                          pp=pp, pp_c=c["pp"], dfgls=dg, dfgls_c=c["dfgls"], kpss=kpss(x, r)[0]))
+        filas.append(dict(serie=nom, sexo=sx, forma=forma, det=r, T=len(x), adf=t_adf, adf_c5=c_adf[5], adf_c=c_adf,
+                          pp=pp, pp_c=c["pp"], dfgls=dg, dfgls_c=c["dfgls"], kpss=kpss(x, r)[0], kpss_c=kpss(x, r)[1]))
 out["raiz_anual"] = filas
 print("\n===== A1. Raíz unitaria, series anuales (Parte II) =====")
 for f in filas:
@@ -388,10 +388,9 @@ for nom, sx, s_, reg in SERIES_A:
     for forma in ("Nivel", "Diferencia"):
         f = ra[(nom, sx, forma)]
         sxl = {"H": "Hombres", "M": "Mujeres", "--": "--"}[sx]
-        kc = 0.463 if f["det"] == "c" else 0.146
         filas.append(f"{nom} & {sxl} & {forma} & {'C' if f['det'] == 'c' else 'C + T'} & "
-                     f"{n2(f['adf'])}{'$^{**}$' if f['adf'] < f['adf_c5'] else ''} & {m(f['pp'], f['pp_c'])} & "
-                     f"{m(f['dfgls'], f['dfgls_c'])} & {n2(f['kpss'], 3)}{'$^{**}$' if f['kpss'] > kc else ''} \\\\")
+                     f"{m(f['adf'], f['adf_c'])} & {m(f['pp'], f['pp_c'])} & "
+                     f"{m(f['dfgls'], f['dfgls_c'])} & {m(f['kpss'], f['kpss_c'], 'der').replace(n2(f['kpss']), n2(f['kpss'], 3))} \\\\")
 tex = r"""\begin{table}[htbp]
 \centering
 \footnotesize
@@ -408,10 +407,8 @@ Serie & Sexo & Forma & Det. & ADF & PP & DF-GLS & KPSS \\
 
 \vspace{4pt}
 \begin{minipage}{0.92\linewidth}
-\scriptsize \textit{Nota.} ADF, PP y DF-GLS: $H_0$ raíz unitaria; KPSS: $H_0$ estacionariedad. Det.: componentes determinísticos
-(C: constante; T: tendencia). ADF sin rezagos, con valores críticos de \citet{mackinnon2010}; PP y DF-GLS con valores críticos
-simulados para el tamaño de cada muestra. En la ADF y la KPSS, $^{**}$ indica rechazo al 5\%; en la PP y la DF-GLS,
-$^{***}p<0{,}01$; $^{**}p<0{,}05$; $^{*}p<0{,}1$. Fuente: elaboración propia.
+\scriptsize \textit{Nota.} ADF, PP y DF-GLS: $H_0$ raíz unitaria; KPSS: $H_0$ estacionariedad. Det.: C, constante; T, tendencia.
+Valores críticos simulados para cada muestra (ADF: \citealp{mackinnon2010}). Rechazo de $H_0$: $^{***}$ 1\%; $^{**}$ 5\%; $^{*}$ 10\%.
 \end{minipage}
 \end{table}
 """
@@ -445,10 +442,9 @@ Serie & ADF & PP & DF-GLS & Zivot--Andrews (quiebre) & KPSS \\
 
 \vspace{4pt}
 \begin{minipage}{0.95\linewidth}
-\scriptsize \textit{Nota.} Todas las pruebas con constante; Zivot--Andrews con constante, tendencia y un quiebre de nivel en fecha
-desconocida. ADF y DF-GLS con cuatro rezagos. ADF, PP, DF-GLS y Zivot--Andrews: $H_0$ raíz unitaria; KPSS: $H_0$ estacionariedad.
-Valores críticos de \citet{mackinnon2010} para la ADF y simulados para 64 observaciones en las demás. $^{***}p<0{,}01$; $^{**}p<0{,}05$;
-$^{*}p<0{,}1$. Fuente: elaboración propia.
+\scriptsize \textit{Nota.} KPSS: $H_0$ estacionariedad; demás pruebas: $H_0$ raíz unitaria. Zivot--Andrews con un quiebre de nivel en
+fecha desconocida. Valores críticos simulados para 64 observaciones (ADF: \citealp{mackinnon2010}). Rechazo de $H_0$: $^{***}$ 1\%;
+$^{**}$ 5\%; $^{*}$ 10\%.
 \end{minipage}
 \end{table}
 """
@@ -480,11 +476,9 @@ Serie & $\hat\beta$ & ADF & KPSS & ADF residuos & $r = 0$ & $r \leq 1$ \\
 
 \vspace{4pt}
 \begin{minipage}{0.95\linewidth}
-\scriptsize \textit{Nota.} $\hat\beta$: pendiente de la regresión de la serie de mujeres sobre la de hombres. Diferencia M -- H: serie de
-mujeres menos serie de hombres, es decir, vector de cointegración $[1, -1]$ conocido; en la ADF, $H_0$ es la ausencia de cointegración,
-y en la KPSS, la cointegración. Engle--Granger: el menor de los dos estadísticos según la serie que se usa como dependiente. Johansen:
-VAR(1) con constante. Valores críticos simulados para 16 observaciones, salvo la ADF de la diferencia \citep{mackinnon2010}.
-$^{***}p<0{,}01$; $^{**}p<0{,}05$; $^{*}p<0{,}1$. Fuente: elaboración propia a partir de INE y Banco Central de Chile.
+\scriptsize \textit{Nota.} $\hat\beta$: pendiente de la serie de mujeres sobre la de hombres. Diferencia M -- H: vector $[1, -1]$;
+la ADF tiene como $H_0$ la ausencia de cointegración, y la KPSS, la cointegración. Valores críticos simulados para 16 observaciones.
+Rechazo de $H_0$: $^{***}$ 1\%; $^{**}$ 5\%; $^{*}$ 10\%.
 \end{minipage}
 \end{table}
 """

@@ -2,6 +2,25 @@
 import pandas as pd, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
+from matplotlib.ticker import ScalarFormatter
+
+
+class _Coma(ScalarFormatter):
+    """Etiquetas numéricas con coma decimal, como se escribe en español."""
+    def __call__(self, x, pos=None):
+        return super().__call__(x, pos).replace(".", ",")
+
+
+def _guardar_con_coma(self, *args, _orig=Figure.savefig, **kw):
+    for ax in self.axes:
+        for eje in (ax.xaxis, ax.yaxis):
+            if type(eje.get_major_formatter()) is ScalarFormatter:
+                eje.set_major_formatter(_Coma())
+    return _orig(self, *args, **kw)
+
+
+Figure.savefig = _guardar_con_coma
 
 from config import RES, FIG, BASE, ANIOS, ANIO_FIN
 
@@ -49,7 +68,7 @@ marco(ax, "Inflación anual (%)")
 ax.plot(H.index, H.inflacion, color=C_1, lw=2, marker="o", ms=4, markeredgecolor="white")
 ax.axhline(3, color=INK2, lw=0.8)
 ax.text(2009.8, 3.25, "Meta del Banco Central (3%)", fontsize=8, color=INK2)
-ax.annotate(f"{H.inflacion[2022]:.1f}%", (2022, H.inflacion[2022]), xytext=(8, 0),
+ax.annotate(f"{H.inflacion[2022]:.1f}%".replace(".", ","), (2022, H.inflacion[2022]), xytext=(8, 0),
             textcoords="offset points", ha="left", va="center", fontsize=8.5, color=INK)
 fig.savefig(FIG / "fig2_inflacion.png"); plt.close(fig)
 
