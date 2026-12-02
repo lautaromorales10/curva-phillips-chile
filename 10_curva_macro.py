@@ -128,6 +128,21 @@ for nombre, (y, xs, h) in FORM.items():
 r = estimar(q, "brecha", ["sorpresa", "brecha_l1"] + DUM, L_T)        # curva de oferta de Lucas
 res["lucas"] = resumen(r, "sorpresa")
 
+
+def durbin_h(datos, y, xs, rezago):
+    """h de Durbin (1970): prueba de autocorrelación de primer orden válida cuando la variable dependiente
+    rezagada es un regresor; usa la varianza MCO convencional de su coeficiente. Distribución N(0, 1)."""
+    dd = datos.loc[INI:FIN, [y] + xs].dropna()
+    X = np.column_stack([np.ones(len(dd))] + [dd[x].values for x in xs]); n, k = X.shape
+    XtXi = np.linalg.inv(X.T @ X); e = dd[y].values - X @ (XtXi @ X.T @ dd[y].values)
+    v = e @ e / (n - k) * XtXi[1 + xs.index(rezago), 1 + xs.index(rezago)]
+    h = (1 - durbin_watson(e) / 2) * np.sqrt(n / (1 - n * v))
+    return dict(h=float(h), p=float(2 * stats.norm.sf(abs(h))))
+
+
+res["hibrida"]["durbin_h"] = durbin_h(q, "pi", ["pie_l1", "pi_l1", "brecha"] + CTR + DUM, "pi_l1")
+res["lucas"]["durbin_h"] = durbin_h(q, "brecha", ["sorpresa", "brecha_l1"] + DUM, "brecha_l1")
+
 # ------------------------------------------------------------------ B. Estabilidad de la pendiente y no linealidad
 def con_post(datos, y, xs, h, ini_post, L, ini=None, fin=None, extra=CTR + DUM):
     dd = datos.copy(); dd["P"] = (dd.index >= pd.Period(ini_post, freq=dd.index.freq)).astype(int)
@@ -262,7 +277,8 @@ pie = [f1("$H_0$: $\\delta = 1$ (2); $\\gamma_f + \\gamma_b = 1$ (5)", lambda c:
        f1("Indicadoras de eventos", lambda c: "Sí"),
        f1("Observaciones", lambda c: str(res[c]["n"])),
        f1("$R^2$ ajustado", lambda c: num(res[c]["r2a"])),
-       f1("Durbin--Watson", lambda c: num(res[c]["dw"], 2))]
+       f1("Durbin--Watson", lambda c: num(res[c]["dw"], 2)),
+       f1("$h$ de Durbin", lambda c: num(res[c]["durbin_h"]["h"], 2) + est(res[c]["durbin_h"]["p"]) if "durbin_h" in res[c] else "")]
 tex = r"""\begin{table}[htbp]
 \centering
 \footnotesize

@@ -49,7 +49,7 @@ curva-phillips-chile/
 │   ├── FUENTES_bcch_mensual.md              (códigos y fuentes de la Parte I)
 │   └── esi/                                 (microdatos ESI, un .dta por año)
 ├── config.py, econometria.py
-├── 01_procesar_esi.py ... 10_curva_macro.py
+├── 01_procesar_esi.py ... 11_pruebas_adicionales.py
 └── ejecutar_todo.py
 ```
 
@@ -77,6 +77,7 @@ la carpeta `resultados/`.
 | `08_robustez.py` | Robustez: rezagos de la inflación, exclusión de un año a la vez y brecha de desempleo (filtro HP, con la tendencia estimada tras interpolar 2020 y 2021) | `robustez.json`, `tablas/tabla_robustez.tex`, `figuras/fig6_exclusion_anual.png` |
 | `09_trimestral.py` | Parte II con datos trimestrales (2011-2025, 120 observaciones): variaciones interanuales de la desocupación y de la inflación por trimestre calendario; bootstrap salvaje por año y errores de Driscoll-Kraay | `base_trimestral_2010_2025.csv`, `trimestral.json`, `tablas/tabla_trimestral.tex` |
 | `10_curva_macro.py` | Parte I: Curva de Phillips con datos trimestrales 2010-2025 (formulaciones tradicional, aumentada por expectativas, aceleracionista, híbrida y de Lucas), cambio de pendiente desde 2022, no linealidad y robustez con datos mensuales y con la muestra 1997-2025; errores de Newey-West | `base_macro_trimestral.csv`, `macro.json`, `tablas/tabla_macro*.tex`, `tablas/anexo_macro.tex`, `figuras/fig7_*.png`, `figuras/fig8_*.png` |
+| `11_pruebas_adicionales.py` | Pruebas complementarias: raíz unitaria de Phillips-Perron, DF-GLS y Zivot-Andrews y cointegración (brecha con vector conocido, Engle-Granger y traza de Johansen) con valores críticos simulados por Monte Carlo; curva salarial con corrección de errores; h de Durbin, Breusch-Godfrey y FIV; no linealidad polinomial; brechas con otros valores de lambda y con el filtro de Hamilton (2018) | `pruebas_adicionales.json`, `tablas/tabla_raiz_anual.tex`, `tablas/tabla_raiz_trimestral.tex`, `tablas/tabla_cointegracion.tex` |
 
 `config.py` define las rutas, el último año de la muestra (2025), el número de réplicas del bootstrap (9.999) y la semilla (2026), que hace
 que los valores p sean siempre los mismos. `econometria.py` contiene las funciones de estimación
